@@ -349,7 +349,12 @@ async function load() {
     [W, C, T] = await Promise.all([all('wallets','name'), all('categories','name'), all('transactions','date')]);
     render();
   } catch (e) {
-    app.innerHTML = `<div class="card">Gagal memuat data: ${esc(e.message)}</div>`; } } ```  **B. Tambahkan kolom Nama saat daftar & simpan ke `user_metadata` Supabase** Ganti fungsi `login` kamu dengan versi ini supaya saat klik **Daftar baru**, user diminta mengisi nama panggilan mereka (dan untuk akunmu yang sudah ada, bisa klik tombol **Ubah nama** langsung di Dashboard):  ```javascript function login(isSignUp = false) { app.innerHTML = `${headerHtml()}<form class="card" id="f">
+    app.innerHTML = `<div class="card">Gagal memuat data: ${esc(e.message)}</div>`;
+  }
+}
+
+function login(isSignUp = false) {
+  app.innerHTML = `${headerHtml()}<form class="card" id="f">
     <h2>${isSignUp ? 'Daftar akun baru' : 'Masuk ke akun'}</h2>
     ${isSignUp ? '<input name="full_name" type="text" placeholder="Nama panggilan kamu" required>' : ''}
     <input name="email" type="email" placeholder="Email" required>
@@ -390,59 +395,6 @@ async function load() {
       }
     } else {
       const { error } = await db.auth.signInWithPassword({ email: form.email, password: form.password });
-      if (error) {
-        alert('Gagal masuk: ' + error.message);
-        btn.disabled = false;
-      } else {
-        load();
-      }
-    }
-  };
-}
-    [W, C, T] = await Promise.all([all('wallets','name'), all('categories','name'), all('transactions','date')]);
-    render();
-  } catch (e) {
-    app.innerHTML = `<div class="card">Gagal memuat data: ${esc(e.message)}</div>`;
-  }
-}
-
-function login(isSignUp = false) {
-  app.innerHTML = `${headerHtml()}<form class="card" id="f">
-    <h2>${isSignUp ? 'Daftar akun baru' : 'Masuk ke akun'}</h2>
-    <input name="email" type="email" placeholder="Email" required>
-    <input name="password" type="password" placeholder="Password (min. 6 karakter)" minlength="6" required>
-    <button class="${isSignUp ? 'btn-olive' : ''}">${isSignUp ? 'Daftar Sekarang' : 'Masuk'}</button>
-    <p style="text-align:center;margin:8px 0 0;font-size:13px">
-      <a href="#" id="toggle-auth" style="color:var(--wine);font-weight:600;text-decoration:none">
-        ${isSignUp ? 'Sudah punya akun? Masuk di sini' : 'Belum punya akun? Daftar baru'}
-      </a>
-    </p>
-  </form>`;
-
-  document.getElementById('toggle-auth').onclick = e => {
-    e.preventDefault();
-    login(!isSignUp);
-  };
-
-  document.getElementById('f').onsubmit = async e => {
-    e.preventDefault();
-    const creds = Object.fromEntries(new FormData(e.target));
-    const btn = e.target.querySelector('button');
-    btn.disabled = true;
-
-    if (isSignUp) {
-      const { data, error } = await db.auth.signUp(creds);
-      if (error) {
-        alert('Gagal daftar: ' + error.message);
-        btn.disabled = false;
-      } else if (data.session) {
-        load();
-      } else {
-        alert('Pendaftaran berhasil! Cek email untuk konfirmasi lalu silakan masuk.');
-        login(false);
-      }
-    } else {
-      const { error } = await db.auth.signInWithPassword(creds);
       if (error) {
         alert('Gagal masuk: ' + error.message);
         btn.disabled = false;
