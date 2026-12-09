@@ -7,44 +7,77 @@
 <title>Cashew.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --wine:#491B12;
-  --olive:#858248;
-  --olive-dark:#5E5B2E;
-  --plum:#937C91;
-  --slate:#8494A1;
+  --wine:#4E1D3A;
+  --wine-deep:#361228;
+  --olive:#7A7D3A;
+  --olive-dark:#555823;
+  --olive-tint:rgba(122,125,58,.18);
+  --plum:#8E6F9E;
+  --slate:#778DA9;
   --bg:#FAF7F2;
-  --card:#D7CFBE;
-  --text:#2D2011;
-  --mute:rgba(45,32,17,.62);
+  --surface:#F2ECE1;
+  --card:#E6DEC8;
+  --text:#251B22;
+  --mute:rgba(37,27,34,.64);
+  --line:rgba(37,27,34,.12);
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-main{max-width:520px;margin:auto;padding:16px 16px 100px}
+body{
+  margin:0;
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(122,125,58,.11), transparent 42%),
+    radial-gradient(circle at 92% 14%, rgba(142,111,158,.11), transparent 44%),
+    var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:520px;margin:auto;padding:16px 16px 104px}
 
 /* Header & Brand */
 .topbar{
   display:flex;align-items:center;justify-content:space-between;
-  font-family:'Syne',system-ui,sans-serif;
-  font-weight:800;font-size:36px;line-height:1;letter-spacing:-.03em;
-  padding:14px 4px 10px;color:var(--wine);
+  padding:14px 4px 10px;
+}
+.brand{
+  font-family:'Fraunces',Georgia,serif;
+  font-weight:700;font-size:34px;line-height:1;letter-spacing:-.03em;
+  color:var(--wine);
+  display:inline-flex;align-items:baseline;gap:2px;
+}
+.brand-dot{color:var(--olive);font-size:36px}
+.palette-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
 }
 .palette-dots{display:flex;gap:5px;align-items:center}
-.palette-dots i{display:block;width:7px;height:7px;border-radius:50%;opacity:.88}
+.palette-dots i{display:block;width:8px;height:8px;border-radius:50%}
 
-h1{font-size:24px;margin:8px 2px 14px;color:var(--text)}
-h2{font-size:17px;margin:0 0 12px;color:var(--text);display:flex;align-items:center;gap:8px}
-h2::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--plum);flex-shrink:0}
+h1{
+  font-family:'Fraunces',Georgia,serif;
+  font-size:25px;font-weight:700;letter-spacing:-.02em;
+  margin:8px 2px 14px;color:var(--text);
+}
+h2{
+  font-size:16px;font-weight:700;margin:0 0 12px;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+h2::before{
+  content:'';width:8px;height:8px;border-radius:3px;
+  background:var(--olive);flex-shrink:0;
+}
 
-/* Cards & High-Contrast Hero Card */
+/* Cards & Balanced Hero Card */
 .card{
   position:relative;
   background:var(--card);
-  border:1px solid rgba(45,32,17,.12);
+  border:1px solid var(--line);
   border-radius:22px;padding:18px;margin-bottom:14px;
-  box-shadow:0 4px 16px rgba(45,32,17,.06);
+  box-shadow:0 6px 20px rgba(37,27,34,.06);
   animation:fadeUp .35s ease both;
   transition:transform .2s ease,box-shadow .2s ease;
 }
@@ -53,57 +86,117 @@ h2::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pl
 .card:nth-of-type(4){animation-delay:.15s}
 
 .hero{
-  background:var(--wine);
+  background:linear-gradient(155deg, var(--wine) 0%, var(--wine-deep) 100%);
   color:var(--bg);
-  border:1px solid rgba(45,32,17,.25);
+  border:1px solid rgba(250,247,242,.14);
+  overflow:hidden;
   box-shadow:
     inset 0 1px 0 rgba(250,247,242,.18),
-    inset 0 -3px 0 rgba(45,32,17,.35),
-    0 10px 24px rgba(73,27,18,.22);
+    0 12px 26px rgba(78,29,58,.24);
 }
-.hero .row{border-top:1px solid rgba(250,247,242,.18);margin-top:10px;padding-top:10px}
-.big{font-size:34px;font-weight:700;margin:4px 0;letter-spacing:-.02em;color:var(--bg)}
+.hero::after{
+  content:'';
+  position:absolute;top:-36px;right:-36px;width:120px;height:120px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(164,168,86,.34), transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#E9ECAA;background:rgba(122,125,58,.32);
+  border:1px solid rgba(233,236,170,.28);
+  padding:4px 10px;border-radius:999px;margin-bottom:8px;
+}
+.hero .row{border-top:1px solid rgba(250,247,242,.16);margin-top:12px;padding-top:12px}
+.big{
+  font-family:'Fraunces',Georgia,serif;
+  font-size:35px;font-weight:700;margin:2px 0 6px;letter-spacing:-.02em;color:var(--bg);
+}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}
-small,.mute{color:var(--mute)}.hero small{color:var(--card);opacity:.88}
+small,.mute{color:var(--mute)}
+.hero small{color:var(--bg);opacity:.85}
 
 /* Progress Bars */
-.bar{height:8px;background:rgba(250,247,242,.75);border-radius:9px;overflow:hidden;margin-bottom:4px}
-.bar i{display:block;height:100%;background:var(--olive);border-radius:9px;transition:width .55s cubic-bezier(.22,1,.36,1)}
-.over i{background:var(--wine)}.red{color:var(--wine);font-weight:600}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0 4px}
+.prog-meta{display:flex;align-items:center;gap:8px}
+.pct{
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:rgba(122,125,58,.16);color:var(--olive-dark);
+}
+.bar{height:9px;background:rgba(250,247,242,.82);border-radius:999px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.bar.over i{background:var(--wine)}
+.bar.over + .prog-meta .pct, .over .pct{background:rgba(78,29,58,.14);color:var(--wine)}
+.red{color:var(--wine);font-weight:700}
 
 /* Forms & Buttons */
 input,select,button{
-  font:inherit;font-size:16px;width:100%;padding:12px 14px;
-  border-radius:13px;border:1px solid rgba(45,32,17,.2);
+  font:inherit;font-size:15px;width:100%;padding:12px 14px;
+  border-radius:13px;border:1px solid rgba(37,27,34,.18);
   margin-bottom:9px;background:var(--bg);color:var(--text);
-  transition:border-color .2s ease,box-shadow .2s ease,transform .12s ease;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .12s ease,background .2s ease;
 }
-input:focus,select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px rgba(147,124,145,.25)}
-button{background:var(--wine);color:var(--bg);border:0;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(73,27,18,.18)}
-button:hover{filter:brightness(1.06)}
+input:focus,select:focus{
+  outline:none;border-color:var(--olive);
+  box-shadow:0 0 0 3px rgba(122,125,58,.22);
+}
+button{
+  background:var(--wine);color:var(--bg);border:0;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 12px rgba(78,29,58,.2);
+}
+button:hover{filter:brightness(1.07)}
 button:active{transform:scale(.98)}
-button.x{width:auto;margin:0;padding:4px 10px;background:rgba(73,27,18,.14);color:var(--wine);font-size:13px;box-shadow:none}
-button.ed{width:auto;margin:0 6px 0 0;padding:4px 10px;background:rgba(132,148,161,.3);color:var(--text);font-size:13px;box-shadow:none}
+button.btn-olive{
+  background:var(--olive);color:var(--bg);
+  box-shadow:0 4px 12px rgba(122,125,58,.25);
+}
+button.x{
+  width:auto;margin:0;padding:4px 10px;
+  background:rgba(78,29,58,.12);color:var(--wine);font-size:13px;box-shadow:none;
+}
+button.ed{
+  width:auto;margin:0 6px 0 0;padding:4px 10px;
+  background:rgba(122,125,58,.2);color:var(--olive-dark);font-size:13px;box-shadow:none;
+}
 
 /* Bottom Navigation */
 nav{
   position:fixed;bottom:12px;left:12px;right:12px;max-width:496px;margin:auto;
-  display:flex;gap:4px;background:rgba(215,207,190,.95);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid rgba(45,32,17,.12);
-  border-radius:30px;padding:6px;box-shadow:0 6px 22px rgba(45,32,17,.14);
+  display:flex;gap:4px;background:rgba(242,236,225,.94);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--line);
+  border-radius:30px;padding:6px;box-shadow:0 8px 24px rgba(37,27,34,.14);
 }
-nav button{margin:0;background:none;color:var(--mute);font-size:13px;padding:10px 2px;border-radius:24px;box-shadow:none;transition:background .2s ease,color .2s ease}
+nav button{
+  margin:0;background:none;color:var(--mute);font-size:13px;
+  padding:10px 4px;border-radius:24px;box-shadow:none;
+  transition:background .2s ease,color .2s ease;
+}
 nav button.on{background:var(--wine);color:var(--bg)}
+nav button:hover:not(.on){background:var(--olive-tint);color:var(--olive-dark)}
 
 /* Calendar */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal div{position:relative;min-height:44px;border-radius:10px;background:rgba(132,148,161,.26);color:var(--text);font-size:12px;padding:4px 2px;overflow:hidden;transition:transform .15s ease}
-.cal .spent{background:rgba(132,148,161,.52);color:var(--wine)}
-.cal .today{background:rgba(132,148,161,.68);outline:2px solid var(--wine);font-weight:700}
-.cal b{display:block;font-size:10px;margin-top:1px}
-.cal .head{min-height:0;background:none;color:var(--mute);font-weight:600}
-.paw{width:11px;height:11px;display:inline-block;vertical-align:-1px;margin-left:2px;color:var(--wine);opacity:.85}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal div{
+  position:relative;min-height:46px;border-radius:11px;
+  background:rgba(119,141,169,.16);color:var(--text);font-size:12px;
+  padding:5px 2px;overflow:hidden;transition:transform .15s ease;
+}
+.cal .spent{
+  background:rgba(122,125,58,.22);
+  border:1px solid rgba(122,125,58,.35);
+  color:var(--olive-dark);font-weight:600;
+}
+.cal .today{
+  background:rgba(142,111,158,.22);
+  outline:2px solid var(--wine);
+  color:var(--wine);font-weight:700;
+}
+.cal b{display:block;font-size:10px;margin-top:2px;color:var(--wine)}
+.cal .spent b{color:var(--olive-dark)}
+.cal .head{min-height:0;background:none;border:0;color:var(--mute);font-weight:700}
+.paw{width:11px;height:11px;display:inline-block;vertical-align:-1px;margin-left:2px;color:var(--olive-dark);opacity:.9}
 
 @keyframes fadeUp{
   from{opacity:0;transform:translateY(8px)}
@@ -128,8 +221,26 @@ const sum = list => list.reduce((a, t) => a + Number(t.amount), 0);
 const cat = id => C.find(c => c.id === id);
 const options = list => list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
 const GROUP_COLOR = {kebutuhan:'var(--olive)', keinginan:'var(--plum)', tabungan:'var(--slate)'};
-const bar = (used, max, color) => `<div class="bar ${used > max ? 'over' : ''}"><i style="width:${max ? Math.min(100, used/max*100) : 0}%${color && used <= max ? `;background:${color}` : ''}"></i></div>`;
-const headerHtml = () => `<div class="topbar"><span>Cashew.</span><span class="palette-dots" aria-hidden="true"><i style="background:#858248"></i><i style="background:#937C91"></i><i style="background:#8494A1"></i><i style="background:#491B12"></i></span></div>`;
+
+const bar = (used, max, color) => {
+  const over = used > max;
+  const pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
+  return `<div class="bar ${over ? 'over' : ''}"><i style="width:${pct}%${!over && color ? `;background:${color}` : ''}"></i></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:4px"><span class="pct" style="${over ? 'background:rgba(78,29,58,.14);color:var(--wine)' : ''}">${pct}%</span></div>`;
+};
+
+const headerHtml = () => `<div class="topbar">
+  <span class="brand">Cashew<span class="brand-dot">.</span></span>
+  <span class="palette-chip" aria-hidden="true">
+    <span class="palette-dots">
+      <i style="background:#7A7D3A"></i>
+      <i style="background:#4E1D3A"></i>
+      <i style="background:#8E6F9E"></i>
+      <i style="background:#778DA9"></i>
+    </span>
+  </span>
+</div>`;
+
 const pawSvg = `<svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="7.5" r="2.1"/><circle cx="11.2" cy="5.5" r="2.1"/><circle cx="15.9" cy="7.5" r="2.1"/><circle cx="19" cy="11.8" r="1.9"/><path d="M12 10.5c-3.1 0-5.5 2.3-5.5 5 0 2.1 1.7 3.5 3.6 3.5 1 0 1.5-.4 1.9-.4s.9.4 1.9.4c1.9 0 3.6-1.4 3.6-3.5 0-2.7-2.4-5-5.5-5z"/></svg>`;
 
 async function all(table, order) {
@@ -153,6 +264,7 @@ async function load() {
 
 function login() {
   app.innerHTML = `${headerHtml()}<form class="card" id="f">
+    <h2>Masuk ke akun</h2>
     <input name="email" type="email" placeholder="Email" required>
     <input name="password" type="password" placeholder="Password" required>
     <button>Masuk</button></form>`;
@@ -187,24 +299,30 @@ const views = {
       cal += `<div class="${s ? 'spent' : ''} ${isToday ? 'today' : ''}">${i}${isToday ? pawSvg : ''}${s ? `<b>${short(s)}</b>` : ''}</div>`;
     }
     return `<h1>Dashboard</h1>
-    <div class="card hero"><small>Sisa budget hari ini</small><div class="big">${rp(left)}</div>
-      <div class="row"><div><small>Pemasukan hari ini</small><br>${rp(sum(M.filter(t => t.date === today && t.type === 'masuk')))}</div>
-      <div><small>Pengeluaran hari ini</small><br>${rp(sum(out.filter(t => t.date === today)))}</div></div></div>
+    <div class="card hero">
+      <span class="hero-badge">Olive & Plum Budget</span>
+      <small>Sisa budget hari ini</small>
+      <div class="big">${rp(left)}</div>
+      <div class="row">
+        <div><small>Pemasukan hari ini</small><br>${rp(sum(M.filter(t => t.date === today && t.type === 'masuk')))}</div>
+        <div><small>Pengeluaran hari ini</small><br>${rp(sum(out.filter(t => t.date === today)))}</div>
+      </div>
+    </div>
     <div class="card"><h2>Progres bulan ini</h2>${Object.entries(GROUPS).map(([k,v]) => {
       const max = C.filter(c => c.grp === k).reduce((a,c) => a + Number(c.monthly_budget), 0), used = sum(out.filter(t => grpOf(t) === k));
-      return `<div class="row"><span>${v}</span><small>${rp(used)} / ${rp(max)}</small></div>${bar(used,max,GROUP_COLOR[k])}`;
+      return `<div class="prog-head"><span>${v}</span><small>${rp(used)} / ${rp(max)}</small></div>${bar(used,max,GROUP_COLOR[k])}`;
     }).join('')}</div>
     <div class="card"><h2>Aktivitas bulan ini</h2><div class="cal">${cal}</div></div>
     <div class="card"><h2>Transaksi terbaru</h2>${T.slice(0,5).map(txRow).join('') || '<small>Belum ada transaksi.</small>'}</div>`;
   },
   wallets() {
     const bal = w => Number(w.opening_balance) + T.filter(t => t.wallet_id === w.id).reduce((a,t) => a + (t.type === 'masuk' ? 1 : -1) * t.amount, 0);
-    return `<h1>Dompet</h1><div class="card hero"><small>Total saldo</small><div class="big">${rp(W.reduce((a,w) => a + bal(w), 0))}</div></div>
+    return `<h1>Dompet</h1><div class="card hero"><span class="hero-badge">Saldo Aktif</span><small>Total saldo</small><div class="big">${rp(W.reduce((a,w) => a + bal(w), 0))}</div></div>
     <div class="card">${W.map(w => `<div class="row"><span>${esc(w.name)}</span><span>${rp(bal(w))} <button class="ed" data-edit="wallets" data-id="${w.id}" data-name="${esc(w.name)}" aria-label="Ubah nama">✎</button><button class="x" data-del="wallets" data-id="${w.id}" aria-label="Hapus">✕</button></span></div>`).join('') || '<small>Belum ada dompet.</small>'}</div>
     <form class="card" data-add="wallets"><h2>Tambah dompet</h2>
       <input name="name" placeholder="Nama, mis. Blu" required>
       <input name="opening_balance" type="number" step="0.01" placeholder="Saldo awal" required>
-      <button>Simpan</button></form>`;
+      <button class="btn-olive">Simpan</button></form>`;
   },
   add() {
     if (!W.length) return '<h1>Catat</h1><div class="card">Tambahkan dompet dulu di menu Dompet.</div>';
@@ -215,7 +333,7 @@ const views = {
       <select name="wallet_id">${options(W)}</select>
       <select name="category_id" id="catsel" required><option value="">Pilih kategori</option>${options(C)}</select>
       <input name="date" type="date" value="${ymd(new Date())}" required>
-      <button>Simpan</button></form>`;
+      <button class="btn-olive">Simpan</button></form>`;
   },
   budget() {
     const month = ymd(new Date()).slice(0,7);
@@ -228,7 +346,7 @@ const views = {
       <input name="name" placeholder="Nama, mis. Transportasi" required>
       <select name="grp">${Object.entries(GROUPS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <input name="monthly_budget" type="number" min="0" placeholder="Jatah per bulan" required>
-      <button>Simpan</button></form>
+      <button class="btn-olive">Simpan</button></form>
     <button id="out">Keluar akun</button>`;
   }
 };
