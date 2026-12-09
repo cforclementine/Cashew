@@ -7,19 +7,12 @@
 <title>Cashew.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
-@font-face{
-  font-family:'RascalFont';
-  src:url('./RASCAL__.TTF') format('truetype'),url('./rascal.ttf') format('truetype'),local('Rascal'),local('RASCAL__');
-  font-weight:normal;
-  font-style:normal;
-  font-display:swap;
-}
 :root{
   --wine:#491B12;
   --olive:#858248;
-  --olive-dark:#6A6734;
+  --olive-dark:#5E5B2E;
   --plum:#937C91;
   --slate:#8494A1;
   --bg:#FAF7F2;
@@ -34,8 +27,8 @@ main{max-width:520px;margin:auto;padding:16px 16px 100px}
 /* Header & Brand */
 .topbar{
   display:flex;align-items:center;justify-content:space-between;
-  font-family:'RascalFont','Cormorant Garamond',Georgia,serif;
-  font-weight:700;font-size:44px;line-height:1;letter-spacing:-.01em;
+  font-family:'Syne',system-ui,sans-serif;
+  font-weight:800;font-size:36px;line-height:1;letter-spacing:-.03em;
   padding:14px 4px 10px;color:var(--wine);
 }
 .palette-dots{display:flex;gap:5px;align-items:center}
@@ -45,7 +38,7 @@ h1{font-size:24px;margin:8px 2px 14px;color:var(--text)}
 h2{font-size:17px;margin:0 0 12px;color:var(--text);display:flex;align-items:center;gap:8px}
 h2::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--plum);flex-shrink:0}
 
-/* Cards & Full Olive Hero Card */
+/* Cards & High-Contrast Hero Card */
 .card{
   position:relative;
   background:var(--card);
@@ -60,18 +53,18 @@ h2::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pl
 .card:nth-of-type(4){animation-delay:.15s}
 
 .hero{
-  background:var(--olive);
-  color:var(--wine);
-  border:1px solid rgba(73,27,18,.18);
+  background:var(--wine);
+  color:var(--bg);
+  border:1px solid rgba(45,32,17,.25);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.32),
-    inset 0 -3px 0 rgba(73,27,18,.22),
-    0 10px 22px rgba(73,27,18,.16);
+    inset 0 1px 0 rgba(250,247,242,.18),
+    inset 0 -3px 0 rgba(45,32,17,.35),
+    0 10px 24px rgba(73,27,18,.22);
 }
-.hero .row{border-top:1px solid rgba(73,27,18,.2);margin-top:10px;padding-top:10px}
-.big{font-size:34px;font-weight:700;margin:4px 0;letter-spacing:-.02em;color:var(--wine)}
+.hero .row{border-top:1px solid rgba(250,247,242,.18);margin-top:10px;padding-top:10px}
+.big{font-size:34px;font-weight:700;margin:4px 0;letter-spacing:-.02em;color:var(--bg)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}
-small,.mute{color:var(--mute)}.hero small{color:var(--wine);opacity:.82}
+small,.mute{color:var(--mute)}.hero small{color:var(--card);opacity:.88}
 
 /* Progress Bars */
 .bar{height:8px;background:rgba(250,247,242,.75);border-radius:9px;overflow:hidden;margin-bottom:4px}
@@ -105,11 +98,12 @@ nav button.on{background:var(--wine);color:var(--bg)}
 
 /* Calendar */
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal div{min-height:44px;border-radius:10px;background:rgba(250,247,242,.55);font-size:12px;padding:4px 0;overflow:hidden;transition:transform .15s ease}
-.cal .spent{background:rgba(147,124,145,.34);color:var(--wine)}
-.cal .today{outline:2px solid var(--wine);background:rgba(133,130,72,.25);font-weight:700}
+.cal div{position:relative;min-height:44px;border-radius:10px;background:rgba(132,148,161,.26);color:var(--text);font-size:12px;padding:4px 2px;overflow:hidden;transition:transform .15s ease}
+.cal .spent{background:rgba(132,148,161,.52);color:var(--wine)}
+.cal .today{background:rgba(132,148,161,.68);outline:2px solid var(--wine);font-weight:700}
 .cal b{display:block;font-size:10px;margin-top:1px}
 .cal .head{min-height:0;background:none;color:var(--mute);font-weight:600}
+.paw{width:11px;height:11px;display:inline-block;vertical-align:-1px;margin-left:2px;color:var(--wine);opacity:.85}
 
 @keyframes fadeUp{
   from{opacity:0;transform:translateY(8px)}
@@ -136,6 +130,7 @@ const options = list => list.map(x => `<option value="${x.id}">${esc(x.name)}</o
 const GROUP_COLOR = {kebutuhan:'var(--olive)', keinginan:'var(--plum)', tabungan:'var(--slate)'};
 const bar = (used, max, color) => `<div class="bar ${used > max ? 'over' : ''}"><i style="width:${max ? Math.min(100, used/max*100) : 0}%${color && used <= max ? `;background:${color}` : ''}"></i></div>`;
 const headerHtml = () => `<div class="topbar"><span>Cashew.</span><span class="palette-dots" aria-hidden="true"><i style="background:#858248"></i><i style="background:#937C91"></i><i style="background:#8494A1"></i><i style="background:#491B12"></i></span></div>`;
+const pawSvg = `<svg class="paw" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="7.5" r="2.1"/><circle cx="11.2" cy="5.5" r="2.1"/><circle cx="15.9" cy="7.5" r="2.1"/><circle cx="19" cy="11.8" r="1.9"/><path d="M12 10.5c-3.1 0-5.5 2.3-5.5 5 0 2.1 1.7 3.5 3.6 3.5 1 0 1.5-.4 1.9-.4s.9.4 1.9.4c1.9 0 3.6-1.4 3.6-3.5 0-2.7-2.4-5-5.5-5z"/></svg>`;
 
 async function all(table, order) {
   let out = [];
@@ -188,8 +183,8 @@ const views = {
     const first = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;
     let cal = ['Sn','Sl','Rb','Km','Jm','Sb','Mg'].map(d => `<div class="head">${d}</div>`).join('') + '<span></span>'.repeat(first);
     for (let i = 1; i <= days; i++) {
-      const d = month + '-' + String(i).padStart(2,'0'), s = sum(out.filter(t => t.date === d));
-      cal += `<div class="${s ? 'spent' : ''} ${d === today ? 'today' : ''}">${i}${s ? `<b>${short(s)}</b>` : ''}</div>`;
+      const d = month + '-' + String(i).padStart(2,'0'), s = sum(out.filter(t => t.date === d)), isToday = d === today;
+      cal += `<div class="${s ? 'spent' : ''} ${isToday ? 'today' : ''}">${i}${isToday ? pawSvg : ''}${s ? `<b>${short(s)}</b>` : ''}</div>`;
     }
     return `<h1>Dashboard</h1>
     <div class="card hero"><small>Sisa budget hari ini</small><div class="big">${rp(left)}</div>
