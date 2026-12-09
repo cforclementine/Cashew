@@ -4,28 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>DompetKu</title>
+<title>Cashew</title>
 <style>
-:root{--main:#134e4a;--soft:#d8f3ee;--bg:#f6f7f7;--text:#17201f;--mute:#64706e}
+:root{--main:#491B12;--soft:rgba(147,124,145,.22);--bg:#D7CFBE;--text:#2D2011;--mute:rgba(45,32,17,.6);
+  --k1:#858248;--k2:#937C91;--k3:#8494A1}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
 main{max-width:520px;margin:auto;padding:16px 16px 96px}
+.topbar{font-weight:800;font-size:19px;padding:14px 2px 2px;color:var(--main)}
 h1{font-size:24px}h2{font-size:17px;margin:0 0 12px}
 .card{background:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #0000000d}
 .hero{background:var(--main);color:#fff}.big{font-size:34px;font-weight:700;margin:4px 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}
-small,.mute{color:var(--mute)}.hero small{color:#c4e5df}
-.bar{height:8px;background:#e7eaea;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
-.over i{background:#c2410c}.red{color:#b42318}
-input,select,button{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:1px solid #ccd3d2;margin-bottom:9px;background:#fff;color:var(--text)}
+small,.mute{color:var(--mute)}.hero small{color:#D7CFBE}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
+.over i{background:var(--main)}.red{color:var(--main)}
+input,select,button{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(45,32,17,.25);margin-bottom:9px;background:#fff;color:var(--text)}
 button{background:var(--main);color:#fff;border:0;font-weight:600;cursor:pointer}
 button.x{width:auto;margin:0;padding:4px 10px;background:var(--soft);color:var(--main)}
+button.ed{width:auto;margin:0 6px 0 0;padding:4px 10px;background:rgba(132,148,161,.3);color:var(--text)}
 nav{position:fixed;bottom:10px;left:10px;right:10px;max-width:500px;margin:auto;display:flex;gap:4px;background:#fff;border-radius:30px;padding:7px;box-shadow:0 4px 20px #0002}
 nav button{margin:0;background:none;color:var(--mute);font-size:13px;padding:10px 2px;border-radius:24px}
 nav button.on{background:var(--soft);color:var(--main)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal div{min-height:44px;border-radius:9px;background:#f1f3f3;font-size:12px;padding:4px 0;overflow:hidden}
-.cal .spent{background:#ffe8df}.cal .today{outline:2px solid var(--main)}.cal b{display:block;font-size:10px}
+.cal div{min-height:44px;border-radius:9px;background:rgba(45,32,17,.06);font-size:12px;padding:4px 0;overflow:hidden}
+.cal .spent{background:rgba(73,27,18,.16)}.cal .today{outline:2px solid var(--main)}.cal b{display:block;font-size:10px}
 .cal .head{min-height:0;background:none;color:var(--mute)}
 </style>
 </head>
@@ -45,7 +48,8 @@ const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') 
 const sum = list => list.reduce((a, t) => a + Number(t.amount), 0);
 const cat = id => C.find(c => c.id === id);
 const options = list => list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
-const bar = (used, max) => `<div class="bar ${used > max ? 'over' : ''}"><i style="width:${max ? Math.min(100, used/max*100) : 0}%"></i></div>`;
+const GROUP_COLOR = {kebutuhan:'var(--k1)', keinginan:'var(--k2)', tabungan:'var(--k3)'};
+const bar = (used, max, color) => `<div class="bar ${used > max ? 'over' : ''}"><i style="width:${max ? Math.min(100, used/max*100) : 0}%${color && used <= max ? `;background:${color}` : ''}"></i></div>`;
 
 async function all(table, order) {
   let out = [];
@@ -67,7 +71,7 @@ async function load() {
 }
 
 function login() {
-  app.innerHTML = `<h1>DompetKu</h1><form class="card" id="f">
+  app.innerHTML = `<div class="topbar">🥜 Cashew</div><form class="card" id="f">
     <input name="email" type="email" placeholder="Email" required>
     <input name="password" type="password" placeholder="Password" required>
     <button>Masuk</button></form>`;
@@ -107,7 +111,7 @@ const views = {
       <div><small>Pengeluaran hari ini</small><br>${rp(sum(out.filter(t => t.date === today)))}</div></div></div>
     <div class="card"><h2>Progres bulan ini</h2>${Object.entries(GROUPS).map(([k,v]) => {
       const max = C.filter(c => c.grp === k).reduce((a,c) => a + Number(c.monthly_budget), 0), used = sum(out.filter(t => grpOf(t) === k));
-      return `<div class="row"><span>${v}</span><small>${rp(used)} / ${rp(max)}</small></div>${bar(used,max)}`;
+      return `<div class="row"><span>${v}</span><small>${rp(used)} / ${rp(max)}</small></div>${bar(used,max,GROUP_COLOR[k])}`;
     }).join('')}</div>
     <div class="card"><h2>Aktivitas bulan ini</h2><div class="cal">${cal}</div></div>
     <div class="card"><h2>Transaksi terbaru</h2>${T.slice(0,5).map(txRow).join('') || '<small>Belum ada transaksi.</small>'}</div>`;
@@ -115,7 +119,7 @@ const views = {
   wallets() {
     const bal = w => Number(w.opening_balance) + T.filter(t => t.wallet_id === w.id).reduce((a,t) => a + (t.type === 'masuk' ? 1 : -1) * t.amount, 0);
     return `<h1>Dompet</h1><div class="card hero"><small>Total saldo</small><div class="big">${rp(W.reduce((a,w) => a + bal(w), 0))}</div></div>
-    <div class="card">${W.map(w => `<div class="row"><span>${esc(w.name)}</span><span>${rp(bal(w))} <button class="x" data-del="wallets" data-id="${w.id}" aria-label="Hapus">✕</button></span></div>`).join('') || '<small>Belum ada dompet.</small>'}</div>
+    <div class="card">${W.map(w => `<div class="row"><span>${esc(w.name)}</span><span>${rp(bal(w))} <button class="ed" data-edit="wallets" data-id="${w.id}" data-name="${esc(w.name)}" aria-label="Ubah nama">✎</button><button class="x" data-del="wallets" data-id="${w.id}" aria-label="Hapus">✕</button></span></div>`).join('') || '<small>Belum ada dompet.</small>'}</div>
     <form class="card" data-add="wallets"><h2>Tambah dompet</h2>
       <input name="name" placeholder="Nama, mis. Blu" required>
       <input name="opening_balance" type="number" step="0.01" placeholder="Saldo awal" required>
@@ -137,7 +141,7 @@ const views = {
     return `<h1>Budget</h1>${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
       const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date.startsWith(month)));
       return `<div class="row"><span>${esc(c.name)}<br><small>Terpakai ${rp(used)} dari ${rp(c.monthly_budget)}</small></span>
-        <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget))}`;
+        <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
     }).join('') || '<small>Belum ada kategori.</small>'}</div>`).join('')}
     <form class="card" data-add="categories"><h2>Tambah kategori</h2>
       <input name="name" placeholder="Nama, mis. Transportasi" required>
@@ -150,7 +154,7 @@ const views = {
 
 function render() {
   const names = {home:'Beranda', wallets:'Dompet', add:'+ Catat', budget:'Budget'};
-  app.innerHTML = views[tab]() + `<nav>${Object.entries(names).map(([k,v]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</nav>`;
+  app.innerHTML = `<div class="topbar">🥜 Cashew</div>` + views[tab]() + `<nav>${Object.entries(names).map(([k,v]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${v}</button>`).join('')}</nav>`;
 }
 
 app.addEventListener('click', async e => {
@@ -161,6 +165,18 @@ app.addEventListener('click', async e => {
     const {error} = await db.from(b.dataset.del).delete().eq('id', b.dataset.id);
     if (error) alert(error.code === '23503' ? 'Tidak bisa dihapus karena masih dipakai di transaksi.' : error.message);
     load();
+  }
+  if (b.dataset.edit) {
+    const name = prompt('Nama baru:', b.dataset.name);
+    if (name === null || !name.trim()) return;
+    const patch = {name: name.trim()};
+    if (b.dataset.edit === 'categories') {
+      const budget = prompt('Jatah per bulan:', b.dataset.budget);
+      if (budget === null || isNaN(budget) || Number(budget) < 0) return;
+      patch.monthly_budget = budget;
+    }
+    const {error} = await db.from(b.dataset.edit).update(patch).eq('id', b.dataset.id);
+    if (error) alert('Gagal menyimpan: ' + error.message); else load();
   }
   if (b.id === 'out') { await db.auth.signOut(); W = []; C = []; T = []; tab = 'home'; login(); }
 });
