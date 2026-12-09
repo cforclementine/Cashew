@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  
 :root{
   --wine:#4E1D3A;
   --wine-deep:#361228;
@@ -202,6 +203,29 @@ nav button:hover:not(.on){background:var(--olive-tint);color:var(--olive-dark)}
   from{opacity:0;transform:translateY(8px)}
   to{opacity:1;transform:translateY(0)}
 }
+</style>
+<style>
+  /* Tambahan shadow berlapis & aksen tepi halus untuk tiap card */
+  .card {
+    border: 1px solid rgba(37, 27, 34, .16);
+    box-shadow:
+      0 2px 6px rgba(37, 27, 34, .06),
+      0 12px 28px -6px rgba(78, 29, 58, .12),
+      inset 0 1px 0 rgba(255, 255, 255, .55);
+  }
+
+  .card.hero {
+    box-shadow:
+      0 4px 10px rgba(54, 18, 40, .18),
+      0 18px 34px -8px rgba(78, 29, 58, .34),
+      inset 0 1px 0 rgba(250, 247, 242, .25);
+  }
+
+  nav {
+    box-shadow:
+      0 4px 12px rgba(37, 27, 34, .08),
+      0 14px 30px -6px rgba(78, 29, 58, .18);
+  }
 </style>
 </head>
 <body>
