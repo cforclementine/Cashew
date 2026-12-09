@@ -477,17 +477,6 @@ const views = {
       <button class="btn-olive">Simpan</button>
     </form>`;
   },
-  add() {
-    if (!W.length) return '<h1>Catat</h1><div class="card">Tambahkan dompet dulu di menu Dompet.</div>';
-    return `<h1>Catat transaksi</h1><form class="card" data-add="transactions">
-      <select name="type" id="type"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
-      <input name="amount" type="number" min="1" step="0.01" placeholder="Nominal" required>
-      <input name="note" placeholder="Catatan, mis. mie ayam">
-      <select name="wallet_id">${options(W)}</select>
-      <select name="category_id" id="catsel" required><option value="">Pilih kategori</option>${options(C)}</select>
-      <input name="date" type="date" value="${ymd(new Date())}" required>
-      <button class="btn-olive">Simpan</button></form>`;
-  },
   budget() {
     const month = ymd(new Date()).slice(0,7);
     return `<h1>Budget</h1>${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
