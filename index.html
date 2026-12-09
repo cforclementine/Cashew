@@ -205,6 +205,25 @@ nav button:hover:not(.on){background:var(--olive-tint);color:var(--olive-dark)}
 }
 </style>
 <style>
+  /* Card khusus kalender: latar krem terang biar kotak biru slate-nya kontras */
+  .card:has(.cal) {
+    background: #FAF7F2;
+  }
+
+  .card:has(.cal) .cal div:not(.head) {
+    background: rgba(119, 141, 169, .24);
+    border: 1px solid rgba(119, 141, 169, .32);
+  }
+
+  .card:has(.cal) .cal .spent {
+    background: rgba(122, 125, 58, .24);
+    border-color: rgba(122, 125, 58, .38);
+  }
+
+  .card:has(.cal) .cal .today {
+    background: rgba(142, 111, 158, .24);
+    outline: 2px solid var(--wine);
+  }
   /* Tambahan shadow berlapis & aksen tepi halus untuk tiap card */
   .card {
     border: 1px solid rgba(37, 27, 34, .16);
