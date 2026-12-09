@@ -527,7 +527,7 @@ app.addEventListener('click', async e => {
     if (error) alert('Gagal mengubah nama: ' + error.message);
     else { USER = data.user; render(); }
   }
-  if (b.id === 'btn-ai') {
+if (b.id === 'btn-ai') {
     const input = document.getElementById('ai-text');
     const text = input.value.trim();
     if (!text) return alert('Ketik dulu transaksimu.');
@@ -535,42 +535,42 @@ app.addEventListener('click', async e => {
     b.disabled = true;
     b.textContent = 'Memproses...';
 
-    const { data: parsed, error } = await db.functions.invoke('ai-catat', {
-      body: {
-        text,
-        today: ymd(new Date()),
-        wallets: W.map(w => ({ id: w.id, name: w.name })),
-        categories: C.map(c => ({ id: c.id, name: c.name, grp: c.grp }))
+    try {
+      const { data: parsed, error } = await db.functions.invoke('ai-catat', {
+        body: {
+          text,
+          today: ymd(new Date()),
+          wallets: W.map(w => ({ id: w.id, name: w.name })),
+          categories: C.map(c => ({ id: c.id, name: c.name, grp: c.grp }))
+        }
+      });
+
+      if (error) throw new Error(error.message || JSON.stringify(error));
+      if (!parsed || !parsed.amount) {
+        throw new Error('Respons AI tidak valid: ' + JSON.stringify(parsed));
       }
-    });
 
-    if (error || !parsed?.amount) {
-      alert('AI belum bisa membaca nominal transaksi: ' + (error?.message || 'Coba perjelas kalimatnya'));
-      b.disabled = false;
-      b.textContent = 'Catat Otomatis';
-      return;
-    }
+      const row = {
+        type: parsed.type === 'masuk' ? 'masuk' : 'keluar',
+        amount: Number(parsed.amount),
+        note: parsed.note || text,
+        wallet_id: parsed.wallet_id || W[0].id,
+        category_id: parsed.type === 'masuk' ? null : (parsed.category_id || C[0]?.id || null),
+        date: parsed.date || ymd(new Date())
+      };
 
-    const row = {
-      type: parsed.type === 'masuk' ? 'masuk' : 'keluar',
-      amount: Number(parsed.amount),
-      note: parsed.note || text,
-      wallet_id: parsed.wallet_id || W[0].id,
-      category_id: parsed.type === 'masuk' ? null : (parsed.category_id || C[0]?.id || null),
-      date: parsed.date || ymd(new Date())
-    };
+      const { error: insErr } = await db.from('transactions').insert(row);
+      if (insErr) throw new Error(insErr.message);
 
-    const { error: insErr } = await db.from('transactions').insert(row);
-    if (insErr) {
-      alert('Gagal menyimpan: ' + insErr.message);
-      b.disabled = false;
-      b.textContent = 'Catat Otomatis';
-    } else {
       tab = 'home';
       load();
+    } catch (err) {
+      alert('Gagal memproses AI: ' + err.message);
+      b.disabled = false;
+      b.textContent = 'Catat Otomatis';
     }
   }
-  if (b.id === 'out') { await db.auth.signOut(); W = []; C = []; T = []; tab = 'home'; login(); }
+if (b.id === 'out') { await db.auth.signOut(); W = []; C = []; T = []; tab = 'home'; login(); }
 });
 
 app.addEventListener('change', e => {
