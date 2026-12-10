@@ -378,6 +378,20 @@ async function load() {
   try {
     const { data: { user } } = await db.auth.getUser();
     USER = user;
+    if (USER) {
+      const { data: settings } = await db
+        .from('user_settings')
+        .select('payday_date')
+        .eq('user_id', USER.id)
+        .maybeSingle();
+      PAYDAY = Number(settings?.payday_date) || 1;
+    }
+    [W, C, T] = await Promise.all([all('wallets','name'), all('categories','name'), all('transactions','date')]);
+    render();
+  } catch (e) {
+    app.innerHTML = `<div class="card">Gagal memuat data: ${esc(e.message)}</div>`;
+  }
+}
     [W, C, T] = await Promise.all([all('wallets','name'), all('categories','name'), all('transactions','date')]);
     render();
   } catch (e) {
@@ -541,7 +555,16 @@ const views = {
     </form>`;
   },
   budget() {
+    const paydayOptions = Array.from({ length: 28 }, (_, i) => {
+  const day = i + 1;
+  return `<option value="${day}" ${PAYDAY === day ? 'selected' : ''}>Tanggal ${day}</option>`;
+}).join('');
     const month = ymd(new Date()).slice(0,7);
+    <div class="card">
+  <h2>Siklus Gajian</h2>
+  <small style="display:block;margin-bottom:8px">Periode aktif: ${getBillingCycle().label} (sisa ${getBillingCycle().daysLeft} hari)</small>
+  <select id="payday-select">${paydayOptions}</select>
+</div>
     return `<h1>Budget</h1>${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
       const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date.startsWith(month)));
       return `<div class="row"><span>${esc(c.name)}<br><small>Terpakai ${rp(used)} dari ${rp(c.monthly_budget)}</small></span>
@@ -667,6 +690,18 @@ app.addEventListener('change', e => {
     localStorage.setItem('cashew_hero_mode', e.target.value);
     render();
   }
+  if (e.target.id === 'payday-select') {
+  const nextPayday = Number(e.target.value) || 1;
+  const { error } = await db
+    .from('user_settings')
+    .upsert(
+      { user_id: USER.id, payday_date: nextPayday, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' }
+    );
+  if (error) return alert('Gagal menyimpan tanggal gajian: ' + error.message);
+  PAYDAY = nextPayday;
+  render();
+}
 });
 app.addEventListener('change', e => {
   if (e.target.id !== 'type') return;
