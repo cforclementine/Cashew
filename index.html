@@ -429,16 +429,34 @@ const views = {
       cal += `<div class="${s ? 'spent' : ''} ${isToday ? 'today' : ''}">${i}${isToday ? pawSvg : ''}${s ? `<b>${short(s)}</b>` : ''}</div>`;
     }
     const displayName = USER?.user_metadata?.full_name || USER?.email?.split('@')[0] || 'Bestie';
+    const heroMode = localStorage.getItem('cashew_hero_mode') || 'budget';
+    const hideNominal = localStorage.getItem('cashew_hide_nominal') === '1';
+    const mask = val => hideNominal ? 'Rp••••••' : rp(val);
+
+    const bal = w => Number(w.opening_balance) + T.filter(t => t.wallet_id === w.id).reduce((a, t) => a + (t.type === 'masuk' ? 1 : -1) * t.amount, 0);
+    const totalSaldo = W.reduce((a, w) => a + bal(w), 0);
+    const walletBreakdown = W.map(w => `${esc(w.name)}: ${mask(bal(w))}`).join(' · ');
+    const heroAmount = heroMode === 'saldo' ? totalSaldo : left;
+
     return `<div class="greeting">
       <div class="greeting-text">Miaw...<b>Hi, ${esc(displayName)}!</b></div>
       <button type="button" class="edit-name-btn" id="edit-name">✎ Nama</button>
     </div>
     <div class="card hero">
-      <small>Sisa budget hari ini</small>
-      <div class="big">${rp(left)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <select id="hero-switch" style="background:transparent;border:none;color:rgba(255,255,255,.85);font:inherit;font-size:13px;padding:0;margin:0;width:auto;cursor:pointer">
+          <option value="budget" style="color:#222" ${heroMode === 'budget' ? 'selected' : ''}>Sisa budget hari ini ▾</option>
+          <option value="saldo" style="color:#222" ${heroMode === 'saldo' ? 'selected' : ''}>Total saldo semua dompet ▾</option>
+        </select>
+        <button type="button" id="toggle-eye" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;width:auto;margin:0;cursor:pointer">
+          ${hideNominal ? '🙈 Sembunyi' : '👁️ Tampil'}
+        </button>
+      </div>
+      <div class="big">${mask(heroAmount)}</div>
+      ${heroMode === 'saldo' ? `<div style="font-size:12px;color:rgba(255,255,255,.8);margin:-4px 0 10px;line-height:1.4">${walletBreakdown || 'Belum ada dompet'}</div>` : ''}
       <div class="row">
-        <div><small>Pemasukan hari ini</small><br>${rp(sum(M.filter(t => t.date === today && t.type === 'masuk')))}</div>
-        <div><small>Pengeluaran hari ini</small><br>${rp(sum(out.filter(t => t.date === today)))}</div>
+        <div><small>Pemasukan hari ini</small><br>${mask(sum(M.filter(t => t.date === today && t.type === 'masuk')))}</div>
+        <div><small>Pengeluaran hari ini</small><br>${mask(sum(out.filter(t => t.date === today)))}</div>
       </div>
     </div>
     <div class="card"><h2>Progres bulan ini</h2>${Object.entries(GROUPS).map(([k,v]) => {
@@ -507,6 +525,11 @@ app.addEventListener('click', async e => {
     if (error) alert(error.code === '23503' ? 'Tidak bisa dihapus karena masih dipakai di transaksi.' : error.message);
     load();
   }
+  if (b && b.id === 'toggle-eye') {
+    const cur = localStorage.getItem('cashew_hide_nominal') === '1';
+    localStorage.setItem('cashew_hide_nominal', cur ? '0' : '1');
+    render();
+  }
   if (b.dataset.edit) {
     const name = prompt('Nama baru:', b.dataset.name);
     if (name === null || !name.trim()) return;
@@ -572,7 +595,12 @@ if (b.id === 'btn-ai') {
   }
 if (b.id === 'out') { await db.auth.signOut(); W = []; C = []; T = []; tab = 'home'; login(); }
 });
-
+app.addEventListener('change', e => {
+  if (e.target.id === 'hero-switch') {
+    localStorage.setItem('cashew_hero_mode', e.target.value);
+    render();
+  }
+});
 app.addEventListener('change', e => {
   if (e.target.id !== 'type') return;
   const s = document.getElementById('catsel'), income = e.target.value === 'masuk';
