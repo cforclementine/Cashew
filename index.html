@@ -298,6 +298,10 @@ nav button:hover:not(.on){background:var(--olive-tint);color:var(--olive-dark)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
+const angka = s => {
+  const x = String(s).replace(/rp|[.\s]/gi, '');
+  return /^-?\d+$/.test(x) ? Number(x) : NaN;
+};
 let PAYDAY = 1; // Default tanggal 1
 
 function getBillingCycle(refDate = new Date(), payday = PAYDAY) {
@@ -345,8 +349,8 @@ const GROUP_COLOR = {kebutuhan:'var(--olive)', keinginan:'var(--plum)', tabungan
 
 const bar = (used, max, color) => {
   const over = used > max;
-  const pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
-  return `<div class="bar ${over ? 'over' : ''}"><i style="width:${pct}%${!over && color ? `;background:${color}` : ''}"></i></div>
+    const pct = max ? Math.round(used / max * 100) : (used ? 100 : 0);
+  return `<div class="bar ${over ? 'over' : ''}"><i style="width:${Math.min(100, pct)}%${!over && color ? `;background:${color}` : ''}"></i></div>
   <div style="display:flex;justify-content:flex-end;margin-bottom:4px"><span class="pct" style="${over ? 'background:rgba(78,29,58,.14);color:var(--wine)' : ''}">${pct}%</span></div>`;
 };
 
@@ -386,7 +390,6 @@ async function load() {
         .maybeSingle();
       PAYDAY = Number(settings?.payday_date) || 1;
     }
-}
     [W, C, T] = await Promise.all([all('wallets','name'), all('categories','name'), all('transactions','date')]);
     render();
   } catch (e) {
@@ -467,7 +470,7 @@ const views = {
     const first = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;
     let cal = ['Sn','Sl','Rb','Km','Jm','Sb','Mg'].map(d => `<div class="head">${d}</div>`).join('') + '<span></span>'.repeat(first);
     for (let i = 1; i <= days; i++) {
-      const d = month + '-' + String(i).padStart(2,'0'), s = sum(out.filter(t => t.date === d)), isToday = d === today;
+            const d = month + '-' + String(i).padStart(2,'0'), s = sum(T.filter(t => t.type === 'keluar' && t.date === d)), isToday = d === today;
       cal += `<div class="${s ? 'spent' : ''} ${isToday ? 'today' : ''}">${i}${isToday ? pawSvg : ''}${s ? `<b>${short(s)}</b>` : ''}</div>`;
     }
     const displayName = USER?.user_metadata?.full_name || USER?.email?.split('@')[0] || 'Bestie';
@@ -501,7 +504,7 @@ const views = {
         <div><small>Pengeluaran hari ini</small><br>${mask(sum(out.filter(t => t.date === today)))}</div>
       </div>
     </div>
-    <div class="card"><h2>Progres bulan ini</h2>${Object.entries(GROUPS).map(([k,v]) => {
+    <div class="card"><h2>Progres periode ini</h2>${Object.entries(GROUPS).map(([k,v]) => {
       const max = C.filter(c => c.grp === k).reduce((a,c) => a + Number(c.monthly_budget), 0), used = sum(out.filter(t => grpOf(t) === k));
       return `<div class="prog-head"><span>${v}</span><small>${rp(used)} / ${rp(max)}</small></div>${bar(used,max,GROUP_COLOR[k])}`;
     }).join('')}</div>
@@ -566,7 +569,7 @@ const views = {
     ${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
       const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date >= cycle.startStr && t.date <= cycle.endStr));
       return `<div class="row"><span>${esc(c.name)}<br><small>Terpakai ${rp(used)} dari ${rp(c.monthly_budget)}</small></span>
-        <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
+        <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" data-name="${esc(w.name)}" data-balance="${Math.round(w.opening_balance)}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
     }).join('') || '<small>Belum ada kategori.</small>'}</div>`).join('')}
     <form class="card" data-add="categories"><h2>Tambah kategori</h2>
       <input name="name" placeholder="Nama, mis. Transportasi" required>
@@ -600,15 +603,19 @@ app.addEventListener('click', async e => {
     const name = prompt('Nama baru:', b.dataset.name);
     if (name === null || !name.trim()) return;
     const patch = { name: name.trim() };
-    if (b.dataset.edit === 'categories') {
-      const budget = prompt('Jatah per bulan:', b.dataset.budget);
-      if (budget === null || isNaN(budget) || Number(budget) < 0) return;
-      patch.monthly_budget = budget;
+        if (b.dataset.edit === 'categories') {
+      const budget = prompt('Jatah per bulan:', Math.round(b.dataset.budget));
+      if (budget === null) return;
+      const n = angka(budget);
+      if (!(n >= 0)) return alert('Angka tidak valid');
+      patch.monthly_budget = n;
     }
     if (b.dataset.edit === 'wallets') {
       const bal = prompt('Saldo awal:', b.dataset.balance || 0);
-      if (bal === null || isNaN(bal)) return;
-      patch.opening_balance = Number(bal);
+      if (bal === null) return;
+      const s = angka(bal);
+      if (Number.isNaN(s)) return alert('Angka tidak valid');
+      patch.opening_balance = s;
     }
     const { error } = await db.from(b.dataset.edit).update(patch).eq('id', b.dataset.id);
     if (error) alert('Gagal menyimpan: ' + error.message); else load();
