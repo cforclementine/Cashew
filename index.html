@@ -478,11 +478,19 @@ const views = {
   add() {
     if (!W.length) return '<h1>Catat</h1><div class="card">Tambahkan dompet dulu di menu Dompet.</div>';
     return `<h1>Catat transaksi</h1>
-    <div class="card">
-      <h2>Catat Cepat Pakai AI</h2>
-      <small style="display:block;margin-bottom:10px">Ketik bebas, mis. <i>"beli mie ayam 18rb pakai gopay"</i></small>
-      <input id="ai-text" placeholder="Tulis transaksimu di sini...">
-      <button type="button" id="btn-ai" class="btn-olive">Catat Otomatis</button>
+    <div class="card" style="background:#3B172F;color:#FBF8F3;border:none;box-shadow:0 8px 20px rgba(59,23,47,.16)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <h2 style="margin:0;color:#FBF8F3;display:flex;align-items:center;gap:8px">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D4DF9E"></span>
+          Catat Cepat Pakai AI
+        </h2>
+        <span style="font-size:11px;font-weight:600;background:rgba(255,255,255,.14);color:#E8EED0;padding:3px 9px;border-radius:99px">✨ Otomatis</span>
+      </div>
+      <p style="font-size:13px;color:rgba(251,248,243,.78);margin:0 0 12px">
+        Ketik bebas, mis. <i>"beli mie ayam 18rb pakai gopay"</i>
+      </p>
+      <input id="ai-text" placeholder="Tulis transaksimu di sini..." style="background:#FBF8F3;color:#2A1E24;border:none;margin-bottom:10px" />
+      <button id="btn-ai" type="button" style="background:#D4DF9E;color:#283114;font-weight:700">Catat Otomatis</button>
     </div>
     <form class="card" data-add="transactions">
       <h2>Input Manual</h2>
