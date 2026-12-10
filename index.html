@@ -569,7 +569,7 @@ const views = {
     ${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
       const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date >= cycle.startStr && t.date <= cycle.endStr));
       return `<div class="row"><span>${esc(c.name)}<br><small>Terpakai ${rp(used)} dari ${rp(c.monthly_budget)}</small></span>
-        <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" data-name="${esc(w.name)}" data-balance="${Math.round(w.opening_balance)}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
+                <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
     }).join('') || '<small>Belum ada kategori.</small>'}</div>`).join('')}
     <form class="card" data-add="categories"><h2>Tambah kategori</h2>
       <input name="name" placeholder="Nama, mis. Transportasi" required>
