@@ -541,13 +541,18 @@ app.addEventListener('click', async e => {
   if (b.dataset.edit) {
     const name = prompt('Nama baru:', b.dataset.name);
     if (name === null || !name.trim()) return;
-    const patch = {name: name.trim()};
+    const patch = { name: name.trim() };
     if (b.dataset.edit === 'categories') {
       const budget = prompt('Jatah per bulan:', b.dataset.budget);
       if (budget === null || isNaN(budget) || Number(budget) < 0) return;
       patch.monthly_budget = budget;
     }
-    const {error} = await db.from(b.dataset.edit).update(patch).eq('id', b.dataset.id);
+    if (b.dataset.edit === 'wallets') {
+      const bal = prompt('Saldo awal:', b.dataset.balance || 0);
+      if (bal === null || isNaN(bal)) return;
+      patch.opening_balance = Number(bal);
+    }
+    const { error } = await db.from(b.dataset.edit).update(patch).eq('id', b.dataset.id);
     if (error) alert('Gagal menyimpan: ' + error.message); else load();
   }
   if (b.id === 'edit-name') {
