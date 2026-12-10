@@ -298,6 +298,38 @@ nav button:hover:not(.on){background:var(--olive-tint);color:var(--olive-dark)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
+let PAYDAY = 1; // Default tanggal 1
+
+function getBillingCycle(refDate = new Date(), payday = PAYDAY) {
+  const y = refDate.getFullYear();
+  const m = refDate.getMonth();
+  const d = refDate.getDate();
+
+  let start, end;
+  if (payday === 1) {
+    start = new Date(y, m, 1);
+    end = new Date(y, m + 1, 0, 23, 59, 59);
+  } else if (d >= payday) {
+    // Sudah masuk periode gajian bulan ini -> sampai H-1 gajian bulan depan
+    start = new Date(y, m, payday);
+    end = new Date(y, m + 1, payday - 1, 23, 59, 59);
+  } else {
+    // Belum tanggal gajian -> periode dimulai dari tanggal gajian bulan lalu
+    start = new Date(y, m - 1, payday);
+    end = new Date(y, m, payday - 1, 23, 59, 59);
+  }
+
+  const todayStart = new Date(y, m, d);
+  const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+  const daysLeft = Math.max(1, Math.round((endDay - todayStart) / 86400000) + 1);
+
+  return {
+    startStr: ymd(start),
+    endStr: ymd(end),
+    daysLeft,
+    label: `${start.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}`
+  };
+}
 const app = document.getElementById('app');
 const GROUPS = {kebutuhan:'Kebutuhan', keinginan:'Keinginan', tabungan:'Tabungan'};
 let db, tab = 'home', W = [], C = [], T = [], USER = null;
