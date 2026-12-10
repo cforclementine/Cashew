@@ -455,14 +455,15 @@ function txRow(t) {
 const views = {
   home() {
     const now = new Date(), today = ymd(now), month = today.slice(0,7);
+    const cycle = getBillingCycle(now, PAYDAY);
     const days = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
-    const M = T.filter(t => t.date.startsWith(month));
+    const M = T.filter(t => t.date >= cycle.startStr && t.date <= cycle.endStr);
     const out = M.filter(t => t.type === 'keluar');
     const grpOf = t => cat(t.category_id)?.grp;
     const daily = out.filter(t => grpOf(t) !== 'tabungan');
     const budget = C.filter(c => c.grp !== 'tabungan').reduce((a,c) => a + Number(c.monthly_budget), 0);
     const spentToday = sum(daily.filter(t => t.date === today));
-    const left = (budget - sum(daily.filter(t => t.date < today))) / (days - now.getDate() + 1) - spentToday;
+    const left = (budget - sum(daily.filter(t => t.date < today))) / cycle.daysLeft - spentToday;
     const first = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7;
     let cal = ['Sn','Sl','Rb','Km','Jm','Sb','Mg'].map(d => `<div class="head">${d}</div>`).join('') + '<span></span>'.repeat(first);
     for (let i = 1; i <= days; i++) {
@@ -555,7 +556,6 @@ const views = {
       const day = i + 1;
       return `<option value="${day}" ${PAYDAY === day ? 'selected' : ''}>Tanggal ${day}</option>`;
     }).join('');
-    const month = ymd(new Date()).slice(0,7);
 
     return `<h1>Budget</h1>
     <div class="card">
@@ -564,7 +564,7 @@ const views = {
       <select id="payday-select">${paydayOptions}</select>
     </div>
     ${Object.entries(GROUPS).map(([k,v]) => `<div class="card"><h2>${v}</h2>${C.filter(c => c.grp === k).map(c => {
-      const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date.startsWith(month)));
+      const used = sum(T.filter(t => t.category_id === c.id && t.type === 'keluar' && t.date >= cycle.startStr && t.date <= cycle.endStr));
       return `<div class="row"><span>${esc(c.name)}<br><small>Terpakai ${rp(used)} dari ${rp(c.monthly_budget)}</small></span>
         <span class="${used > c.monthly_budget ? 'red' : ''}">${rp(c.monthly_budget - used)} <button class="ed" data-edit="categories" data-id="${c.id}" data-name="${esc(c.name)}" data-budget="${c.monthly_budget}" aria-label="Ubah">✎</button><button class="x" data-del="categories" data-id="${c.id}" aria-label="Hapus">✕</button></span></div>${bar(used, Number(c.monthly_budget), GROUP_COLOR[c.grp])}`;
     }).join('') || '<small>Belum ada kategori.</small>'}</div>`).join('')}
@@ -687,6 +687,7 @@ app.addEventListener('change', async e => {
   if (e.target.id === 'hero-switch') {
     localStorage.setItem('cashew_hero_mode', e.target.value);
     render();
+    return;
   }
   if (e.target.id === 'payday-select') {
     const nextPayday = Number(e.target.value) || 1;
@@ -699,7 +700,16 @@ app.addEventListener('change', async e => {
     if (error) return alert('Gagal menyimpan tanggal gajian: ' + error.message);
     PAYDAY = nextPayday;
     render();
+    return;
   }
+  if (e.target.id === 'ai-file') {
+    const f = e.target.files?.[0];
+    document.getElementById('ai-file-label').textContent = f ? '📄 ' + f.name : '📎 Upload foto struk atau PDF mutasi';
+    return;
+  }
+  if (e.target.id !== 'type') return;
+  const s = document.getElementById('catsel'), income = e.target.value === 'masuk';
+  s.required = !income; s.disabled = income;
 });
 app.addEventListener('change', e => {
   if (e.target.id !== 'type') return;
